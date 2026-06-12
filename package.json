@@ -1,0 +1,212 @@
+{
+  "name": "terminal-detach",
+  "displayName": "Terminal Detach",
+  "description": "Detach VS Code's built-in terminal into a standalone, resizable floating window. Supports terminal and debug console panels with full session persistence.",
+  "version": "1.0.0",
+  "publisher": "AceLozabe",
+  "author": {
+    "name": "Ace Lozabe",
+    "email": "ace.lozabe1@gmail.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceLozabe/terminal-detach.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AceLozabe/terminal-detach/issues"
+  },
+  "homepage": "https://github.com/AceLozabe/terminal-detach#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers"
+  ],
+  "keywords": [
+    "terminal",
+    "detach",
+    "floating",
+    "window",
+    "panel",
+    "debug console",
+    "productivity"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1e1e2e",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onCommand:terminalDetach.detachTerminal",
+    "onCommand:terminalDetach.detachDebugConsole",
+    "onCommand:terminalDetach.attachTerminal",
+    "onCommand:terminalDetach.attachDebugConsole"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "terminalDetach.detachTerminal",
+        "title": "Detach Terminal",
+        "category": "Terminal Detach",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "terminalDetach.detachDebugConsole",
+        "title": "Detach Debug Console",
+        "category": "Terminal Detach",
+        "icon": "$(debug-console)"
+      },
+      {
+        "command": "terminalDetach.attachTerminal",
+        "title": "Attach Terminal",
+        "category": "Terminal Detach",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "terminalDetach.attachDebugConsole",
+        "title": "Attach Debug Console",
+        "category": "Terminal Detach",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "terminalDetach.toggleTerminal",
+        "title": "Toggle Terminal Detach/Attach",
+        "category": "Terminal Detach"
+      },
+      {
+        "command": "terminalDetach.toggleDebugConsole",
+        "title": "Toggle Debug Console Detach/Attach",
+        "category": "Terminal Detach"
+      }
+    ],
+    "menus": {
+      "terminal/title/context": [
+        {
+          "command": "terminalDetach.detachTerminal",
+          "group": "9_terminalDetach@1",
+          "when": "terminalDetach.canDetach"
+        },
+        {
+          "command": "terminalDetach.attachTerminal",
+          "group": "9_terminalDetach@2",
+          "when": "terminalDetach.isDetached"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "terminalDetach.detachDebugConsole",
+          "group": "navigation",
+          "when": "view == workbench.panel.repl"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "terminalDetach.detachTerminal",
+          "when": "terminalDetach.canDetach"
+        },
+        {
+          "command": "terminalDetach.attachTerminal",
+          "when": "terminalDetach.isDetached"
+        },
+        {
+          "command": "terminalDetach.detachDebugConsole",
+          "when": "terminalDetach.canDetachDebug"
+        },
+        {
+          "command": "terminalDetach.attachDebugConsole",
+          "when": "terminalDetach.isDetachedDebug"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "terminalDetach.toggleTerminal",
+        "key": "ctrl+shift+d",
+        "mac": "cmd+shift+d",
+        "when": "terminalFocus"
+      },
+      {
+        "command": "terminalDetach.toggleDebugConsole",
+        "key": "ctrl+shift+alt+d",
+        "mac": "cmd+shift+alt+d",
+        "when": "inDebugMode"
+      }
+    ],
+    "configuration": {
+      "title": "Terminal Detach",
+      "properties": {
+        "terminalDetach.defaultWidth": {
+          "type": "number",
+          "default": 800,
+          "minimum": 400,
+          "maximum": 3000,
+          "description": "Default width of the detached terminal window in pixels."
+        },
+        "terminalDetach.defaultHeight": {
+          "type": "number",
+          "default": 500,
+          "minimum": 300,
+          "maximum": 2000,
+          "description": "Default height of the detached terminal window in pixels."
+        },
+        "terminalDetach.rememberPosition": {
+          "type": "boolean",
+          "default": true,
+          "description": "Remember the position and size of detached windows across VS Code restarts."
+        },
+        "terminalDetach.alwaysOnTop": {
+          "type": "boolean",
+          "default": false,
+          "description": "Keep detached windows always on top of other windows."
+        },
+        "terminalDetach.windowOpacity": {
+          "type": "number",
+          "default": 1.0,
+          "minimum": 0.5,
+          "maximum": 1.0,
+          "description": "Opacity of the detached terminal window (0.5 - 1.0)."
+        },
+        "terminalDetach.showInTaskbar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show detached terminal windows in the OS taskbar/dock."
+        },
+        "terminalDetach.preserveScrollPosition": {
+          "type": "boolean",
+          "default": true,
+          "description": "Preserve scroll position when detaching/attaching terminal."
+        },
+        "terminalDetach.debugConsoleSupport": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable detach support for the Debug Console panel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package",
+    "publish:marketplace": "vsce publish",
+    "publish:openvsx": "ovsx publish"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "20.x",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3",
+    "@vscode/test-electron": "^2.3.8",
+    "@vscode/vsce": "^2.22.0",
+    "ovsx": "^0.8.3"
+  }
+}
